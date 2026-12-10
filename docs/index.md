@@ -47,6 +47,8 @@ mechanics-only introduction, see the [examples guide](examples.md).
 - [Proofs and provenance](proofs-and-provenance.md): explanations and evidence.
 - [Semantic unification](semantic-unification.md): optional same-fact matching through pyjev.
 - [Examples](examples.md): release policy, service outage, access policy, and advanced integrations.
+- [Ledgerwerk integration](ledgerwerk-integration.md): fact/run contracts, adapter boundary, and delivery policy.
+- [Tool comparison](comparisons.md): distinct roles of InferLingo and nearby Ledgerwerk tools.
 - [Debugging](debugging.md): parse errors, traces, truncation, and semantic diagnostics.
 - [API reference](api/index.md): generated signatures and docstrings.
 - [Development](development.md): contributor setup, checks, tests, and versioning.
@@ -64,6 +66,8 @@ cli
 proofs-and-provenance
 semantic-unification
 examples
+ledgerwerk-integration
+comparisons
 debugging
 api/index
 development

@@ -37,6 +37,8 @@ dev = [
   "pyjev>=0.1.2,<1",
   "ruff>=0.16,<1",
   "build>=1,<2",
+  "coverage>=7,<8",
+  "pytest-cov>=6,<8",
   "twine>=6,<7",
 ]
 

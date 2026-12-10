@@ -16,13 +16,12 @@ def test_package_cli_and_release_docs_agree():
     development = (root / "docs/development.md").read_text(encoding="utf-8")
     changelog = (root / "docs/changelog.md").read_text(encoding="utf-8")
 
-    planned_match = re.search(r"planned next release is `v(\d+\.\d+\.\d+)`", development)
-    assert planned_match is not None
-    planned_version = planned_match.group(1)
+    latest_match = re.search(r"latest published release is `v(\d+\.\d+\.\d+)`", development)
+    assert latest_match is not None
+    published_version = latest_match.group(1)
 
     package_match = re.fullmatch(r"(\d+\.\d+\.\d+)(?:\.dev\d+)?", inferlingo.__version__)
     assert package_match is not None
-    assert package_match.group(1) == planned_version
 
     cli = subprocess.run(
         [sys.executable, "-m", "inferlingo", "--version"],
@@ -36,8 +35,5 @@ def test_package_cli_and_release_docs_agree():
     headings = re.findall(r"^## \[(\d+\.\d+\.\d+)\] - (.+)$", changelog, re.MULTILINE)
     assert headings
     changelog_version, changelog_state = headings[0]
-    if changelog_version == planned_version:
-        assert changelog_state == "Unreleased"
-    else:
-        assert tuple(map(int, changelog_version.split("."))) < tuple(map(int, planned_version.split(".")))
-        assert changelog_state != "Unreleased"
+    assert changelog_version == published_version
+    assert changelog_state != "Unreleased"

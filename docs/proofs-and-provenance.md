@@ -90,6 +90,18 @@ arbitrary application `metadata`. The application owns the meaning and accuracy 
 Rule clauses also retain source path and line. Named rule identity appears in explanations, making
 `via rule: release-ready` more useful than a bare line number while preserving the file location.
 
+## Policy identity
+
+`RuleSet.fingerprint` returns a `sha256:<hex>` value derived from canonical JSON using
+`inferlingo.policy.v1`. It includes the ordered sequence of parsed clauses, each clause's tokenized head
+and ordered body conditions, negation flags, rule names, and metadata including descriptions. JSON object
+keys are sorted, while clause and body order are preserved because they can affect resolution and bounded
+results. Tokenization normalizes whitespace but keeps quoted atoms distinct from unquoted atoms.
+
+Source paths, line numbers, provenance, fact bundles, queries, and unifier configuration are not part of
+the fingerprint. It identifies the rule program, not the correctness of its policy or evidence. The same
+rule content loaded from different files therefore has the same fingerprint.
+
 ## Semantic proof metadata
 
 A semantic proof step can additionally carry method, confidence, individual checks, request IDs,

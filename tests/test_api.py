@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -96,3 +99,73 @@ def test_ask_sync_rejects_running_event_loop():
             kb.ask_sync("Alice is known?")
 
     asyncio.run(scenario())
+
+
+def test_ruleset_fingerprint_excludes_source_paths_and_is_process_stable(tmp_path):
+    policy = "# @rule readiness\n# @description Require successful tests.\n{service} is ready if {service} has tests.\n"
+    first_file = tmp_path / "one" / "policy.nl"
+    second_file = tmp_path / "two" / "policy.nl"
+    first_file.parent.mkdir()
+    second_file.parent.mkdir()
+    first_file.write_text(policy, encoding="utf-8")
+    second_file.write_text(policy, encoding="utf-8")
+
+    first = RuleSet.from_file(first_file)
+    second = RuleSet.from_file(second_file)
+    equivalent = RuleSet.from_text(
+        "# @rule readiness\n# @description Require successful tests.\n{service}   is ready if {service}  has tests.\n"
+    )
+    script = f"from inferlingo import RuleSet; print(RuleSet.from_text({policy!r}).fingerprint)"
+    process = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert first.fingerprint.startswith("sha256:")
+    assert first.fingerprint == second.fingerprint == equivalent.fingerprint
+    assert process.stdout.strip() == first.fingerprint
+
+
+def test_ruleset_fingerprint_includes_ordered_policy_identity():
+    base = RuleSet.from_text(
+        "# @rule readiness\n"
+        "# @description Require successful tests.\n"
+        "{service} is ready if {service} has tests and {service} has approval."
+    ).fingerprint
+
+    changed_rule = RuleSet.from_text(
+        "# @rule deliverable\n"
+        "# @description Require successful tests.\n"
+        "{service} is ready if {service} has tests and {service} has approval."
+    ).fingerprint
+    changed_description = RuleSet.from_text(
+        "# @rule readiness\n"
+        "# @description Require reviewed tests.\n"
+        "{service} is ready if {service} has tests and {service} has approval."
+    ).fingerprint
+    changed_body = RuleSet.from_text(
+        "# @rule readiness\n"
+        "# @description Require successful tests.\n"
+        "{service} is ready if {service} has approval and {service} has tests."
+    ).fingerprint
+    changed_clause = RuleSet.from_text(
+        "# @rule readiness\n"
+        "# @description Require successful tests.\n"
+        "{service} is ready if {service} has tests and {service} has approval.\n"
+        "{service} can ship if {service} is ready."
+    ).fingerprint
+    reversed_clauses = RuleSet.from_text(
+        "{service} can ship if {service} is ready.\n"
+        "# @rule readiness\n"
+        "# @description Require successful tests.\n"
+        "{service} is ready if {service} has tests and {service} has approval."
+    ).fingerprint
+
+    assert changed_rule != base
+    assert changed_description != base
+    assert changed_body != base
+    assert changed_clause != base
+    assert reversed_clauses != changed_clause

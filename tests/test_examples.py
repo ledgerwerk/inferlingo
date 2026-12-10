@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from examples.python_linter import facts_for_file
 from examples.release_gate import render_report
-from inferlingo import ExactUnifier, KnowledgeBase, parse_program
+from inferlingo import ExactUnifier, Fact, FactBundle, KnowledgeBase, RuleSet, parse_program
 
 ROOT = Path(__file__).parents[1]
 
@@ -130,3 +133,93 @@ def test_python_linter_cli_renders_bound_explanation(tmp_path):
 def test_all_nl_examples_parse_in_strict_mode():
     for path in sorted((ROOT / "examples").glob("*.nl")):
         parse_program(path.read_text(encoding="utf-8"), source=str(path), strict=True)
+
+
+def test_ledgerwerk_delivery_gate_scenario_suite():
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "inferlingo",
+            "test",
+            str(ROOT / "examples/ledgerwerk_delivery_gate.nl"),
+            str(ROOT / "examples/ledgerwerk_delivery_gate.cases.toml"),
+        ],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0
+    assert "8 passed, 0 failed" in completed.stdout
+
+
+def test_ledgerwerk_delivery_gate_report_includes_sources():
+    completed = subprocess.run(
+        [sys.executable, "-m", "examples.ledgerwerk_delivery_gate"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0
+    assert "READY\n  1.4.0" in completed.stdout
+    assert "BLOCKED\n  1.5.0" in completed.stdout
+    assert "validation incomplete" in completed.stdout
+    assert "requirements incomplete" in completed.stdout
+    assert "review missing" in completed.stdout
+    assert "release notes incomplete" in completed.stdout
+    assert "release freeze active" in completed.stdout
+    assert "source: taskledger:task-0042#ac-0007:7" in completed.stdout
+    assert "JSON RUNS" not in completed.stdout
+
+
+def test_ledgerwerk_delivery_gate_rejects_malformed_bundle_and_quotes_values():
+    with pytest.raises(ValueError, match="Unsupported fact bundle schema"):
+        FactBundle.from_dict({"schema": "inferlingo.facts.v2", "facts": []})
+
+    untrusted = "1.4.0. Evil is delivery-ready"
+    bundle = FactBundle.from_dict(
+        {
+            "schema": "inferlingo.facts.v1",
+            "facts": [{"template": "{release} has passed validation", "values": {"release": untrusted}}],
+        }
+    )
+    session = RuleSet.from_file(ROOT / "examples/ledgerwerk_delivery_gate.nl", unifier=ExactUnifier()).session()
+    session.add_facts(bundle.facts)
+
+    assert session.ask_sync("{release} has passed validation?").values("release") == (untrusted,)
+    assert not session.ask_sync("Evil is delivery-ready?").matched
+
+
+def test_ledgerwerk_delivery_gate_sessions_do_not_leak_facts():
+    policy = RuleSet.from_file(ROOT / "examples/ledgerwerk_delivery_gate.nl", unifier=ExactUnifier())
+    first = policy.session()
+    first.add_fact(Fact("{release} has completed implementation", {"release": "1.7.0"}))
+    second = policy.session()
+
+    assert first.ask_sync("{release} has completed implementation?").values("release") == ("1.7.0",)
+    assert not second.ask_sync("{release} has completed implementation?").matched
+
+
+def test_ledgerwerk_delivery_gate_json_mode_has_versioned_run_contract():
+    completed = subprocess.run(
+        [sys.executable, "-m", "examples.ledgerwerk_delivery_gate", "--json"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0
+    json_runs = json.loads(completed.stdout.split("JSON RUNS\n", maxsplit=1)[1])
+    readiness = json_runs["readiness"]
+    assert readiness["schema"] == "inferlingo.run.v1"
+    assert readiness["matched"] is True
+    assert readiness["policy"]["fingerprint"].startswith("sha256:")
+    assert any(
+        step["provenance"] and step["provenance"]["source"] == "taskledger:task-0042#ac-0007"
+        for step in readiness["solutions"][0]["proof"]
+    )

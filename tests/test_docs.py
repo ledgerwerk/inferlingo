@@ -24,6 +24,8 @@ def test_documentation_tree_is_present() -> None:
         "semantic-unification.md",
         "proofs-and-provenance.md",
         "examples.md",
+        "ledgerwerk-integration.md",
+        "comparisons.md",
         "debugging.md",
         "development.md",
         "changelog.md",
@@ -38,7 +40,16 @@ def test_docs_root_has_navigation() -> None:
     index = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
     assert "```{toctree}" in index
     assert ":hidden:" in index
-    for page in ("getting-started", "concepts", "patterns", "language", "python-api", "api/index"):
+    for page in (
+        "getting-started",
+        "concepts",
+        "patterns",
+        "language",
+        "python-api",
+        "api/index",
+        "ledgerwerk-integration",
+        "comparisons",
+    ):
         assert page in index
 
 
@@ -70,3 +81,26 @@ def test_python_fences_parse() -> None:
             ast.parse(match.group(1), filename=f"{path.relative_to(ROOT)}:python-fence-{index}")
             parsed += 1
     assert parsed > 0
+
+
+def test_ledgerwerk_docs_define_versioned_contracts_and_tool_roles() -> None:
+    integration = (ROOT / "docs" / "ledgerwerk-integration.md").read_text(encoding="utf-8")
+    comparisons = (ROOT / "docs" / "comparisons.md").read_text(encoding="utf-8")
+
+    for contract in ("inferlingo.facts.v1", "inferlingo.run.v1", "ledgerwerk.delivery.v1"):
+        assert contract in integration
+    for predicate in (
+        "has completed implementation",
+        "has passed validation",
+        "has accepted requirements",
+        "has approved review",
+        "has complete release notes",
+        "is frozen",
+        "is delivery-ready",
+        "has blocker",
+    ):
+        assert predicate in integration
+    for tool in ("InferLingo", "PyJev", "Codeprecept", "Verdictledger", "ReqLedger", "Taskledger", "Releaseledger"):
+        assert tool in comparisons
+    assert "not scrape terminal output" in integration
+    assert "same-fact wording equivalence" in comparisons

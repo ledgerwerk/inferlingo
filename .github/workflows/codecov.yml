@@ -6,14 +6,15 @@ jobs:
     env:
       OS: ubuntu-latest
     steps:
-    - uses: actions/checkout@master
+    - uses: actions/checkout@v4
     - name: Setup Python
-      uses: actions/setup-python@master
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
     - name: 'generate report'
       run: |
-        pip install coverage click pytest pytest-cov
-        pip install -e .
-        pytest --cov --cov-branch --cov-report=xml
+        python -m pip install -e ".[dev]"
+        python -m pytest --cov=inferlingo --cov-branch --cov-report=xml
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v5
       with:

@@ -20,6 +20,22 @@ locations. The TOML suite tests the rule pack independently from Python fact col
 shows when rules earn their keep: multiple evidence sources contribute to policy that can change
 without rewriting data collectors.
 
+## Ledgerwerk cross-ledger delivery gate
+
+`examples/ledgerwerk_delivery_gate.py` loads a static `inferlingo.facts.v1` bundle and an exact rule pack.
+It reports a ready release, positive blockers for a blocked release, proof evidence references, and
+optional `inferlingo.run.v1` JSON output.
+
+```bash
+python examples/ledgerwerk_delivery_gate.py
+python examples/ledgerwerk_delivery_gate.py --json
+inferlingo test examples/ledgerwerk_delivery_gate.nl examples/ledgerwerk_delivery_gate.cases.toml
+```
+
+The bundle uses synthetic source references and the example makes no network calls or Ledgerwerk imports.
+See the [integration guide](ledgerwerk-integration.md) and [tool comparison](comparisons.md) for the
+adapter boundary, schema contracts, and roles of nearby tools.
+
 ## Service outage blast radius: `dependency_impact.nl`
 
 The service catalog describes a dependency chain from `checkout-web` through `checkout-api` and

@@ -45,6 +45,10 @@ def test_cli_json_is_stable_and_includes_stats():
     completed = run_cli("run", "examples/birds.nl", "{bird} can fly?", "--exact-only", "--json")
     assert completed.returncode == 0
     payload = json.loads(completed.stdout)
+    assert payload["schema"] == "inferlingo.run.v1"
+    assert payload["query"] == "{bird} can fly?"
+    assert payload["matched"] is True
+    assert payload["policy"]["fingerprint"].startswith("sha256:")
     assert payload["solutions"][0]["bindings"] == {"bird": "Tweety"}
     assert payload["stats"]["clauses_considered"] > 0
     assert "<Variable" not in completed.stdout
@@ -132,3 +136,100 @@ def test_cli_scenario_mismatch_exits_nonzero(tmp_path):
     assert completed.returncode == 1
     assert "FAIL wrong expectation" in completed.stdout
     assert "0 passed, 1 failed" in completed.stdout
+
+
+def test_cli_composes_repeatable_json_fact_bundles_with_nl_facts(tmp_path):
+    rules = tmp_path / "delivery.nl"
+    nl_facts = tmp_path / "ci.nl"
+    ci_bundle = tmp_path / "ci.json"
+    review_bundle = tmp_path / "review.json"
+    rules.write_text(
+        "# @rule delivery-ready\n"
+        "# @description Require all release evidence.\n"
+        "{release} is delivery-ready if\n"
+        "    {release} has completed tests and\n"
+        "    {release} has passed validation and\n"
+        "    {release} has approved review.\n",
+        encoding="utf-8",
+    )
+    nl_facts.write_text("release-1 has completed tests.\n", encoding="utf-8")
+    ci_bundle.write_text(
+        json.dumps(
+            {
+                "schema": "inferlingo.facts.v1",
+                "facts": [
+                    {
+                        "template": "{release} has passed validation",
+                        "values": {"release": "release-1"},
+                        "provenance": {
+                            "source": "ci:run-42",
+                            "line": 7,
+                            "kind": "ci",
+                            "metadata": {"job": "unit"},
+                        },
+                    }
+                ],
+                "metadata": {"adapter": "ci-export"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    review_bundle.write_text(
+        json.dumps(
+            {
+                "schema": "inferlingo.facts.v1",
+                "facts": [
+                    {
+                        "template": "{release} has approved review",
+                        "values": {"release": "release-1"},
+                        "provenance": {"source": "review:17", "kind": "verdictledger"},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    original_bundles = (ci_bundle.read_bytes(), review_bundle.read_bytes())
+    args = (
+        "run",
+        str(rules),
+        "{release} is delivery-ready?",
+        "--facts",
+        str(nl_facts),
+        "--facts-json",
+        str(ci_bundle),
+        "--facts-json",
+        str(review_bundle),
+        "--json",
+    )
+
+    completed = run_cli(*args)
+    repeated = run_cli(*args)
+
+    assert completed.returncode == 0
+    assert json.loads(completed.stdout) == json.loads(repeated.stdout)
+    payload = json.loads(completed.stdout)
+    assert payload["schema"] == "inferlingo.run.v1"
+    assert payload["matched"] is True
+    assert payload["solutions"][0]["bindings"] == {"release": "release-1"}
+    assert payload["policy"]["sources"] == [str(rules)]
+    assert payload["policy"]["fingerprint"].startswith("sha256:")
+    proof = payload["solutions"][0]["proof"]
+    assert any(step["rule_name"] == "delivery-ready" for step in proof)
+    provenance = [step["provenance"] for step in proof if step["provenance"] is not None]
+    assert {item["source"] for item in provenance} == {"ci:run-42", "review:17"}
+    assert any(item["metadata"] == {"job": "unit"} for item in provenance)
+    assert any(step["source"] == str(nl_facts) for step in proof if step["is_fact"])
+    assert (ci_bundle.read_bytes(), review_bundle.read_bytes()) == original_bundles
+
+
+def test_cli_rejects_malformed_json_fact_bundle(tmp_path):
+    rules = tmp_path / "rules.nl"
+    bundle = tmp_path / "facts.json"
+    rules.write_text("Alice is known.\n", encoding="utf-8")
+    bundle.write_text('{"schema":"inferlingo.facts.v2","facts":[]}', encoding="utf-8")
+
+    completed = run_cli("run", str(rules), "Alice is known?", "--facts-json", str(bundle), "--json")
+
+    assert completed.returncode == 2
+    assert "Unsupported fact bundle schema" in completed.stderr

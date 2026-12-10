@@ -1,0 +1,118 @@
+{
+  "schema": "inferlingo.facts.v1",
+  "metadata": {
+    "contract": "ledgerwerk.delivery.v1",
+    "example": "offline delivery gate"
+  },
+  "facts": [
+    {
+      "template": "{release} has completed implementation",
+      "values": { "release": "1.4.0" },
+      "provenance": {
+        "source": "taskledger:task-0042",
+        "line": 1,
+        "kind": "taskledger"
+      }
+    },
+    {
+      "template": "{release} has passed validation",
+      "values": { "release": "1.4.0" },
+      "provenance": {
+        "source": "taskledger:task-0042#ac-0007",
+        "line": 7,
+        "kind": "taskledger",
+        "metadata": { "status": "passed" }
+      }
+    },
+    {
+      "template": "{release} has accepted requirements",
+      "values": { "release": "1.4.0" },
+      "provenance": {
+        "source": "reqledger:REQ-0019",
+        "line": 3,
+        "kind": "reqledger"
+      }
+    },
+    {
+      "template": "{release} has approved review",
+      "values": { "release": "1.4.0" },
+      "provenance": {
+        "source": "verdictledger:review-0011",
+        "line": 1,
+        "kind": "verdictledger"
+      }
+    },
+    {
+      "template": "{release} has complete release notes",
+      "values": { "release": "1.4.0" },
+      "provenance": {
+        "source": "releaseledger:1.4.0",
+        "line": 1,
+        "kind": "releaseledger"
+      }
+    },
+    {
+      "template": "{release} has completed implementation",
+      "values": { "release": "1.5.0" },
+      "provenance": {
+        "source": "taskledger:task-0051",
+        "line": 1,
+        "kind": "taskledger"
+      }
+    },
+    {
+      "template": "{release} requires validation",
+      "values": { "release": "1.5.0" },
+      "provenance": {
+        "source": "taskledger:task-0051#ac-0003",
+        "line": 3,
+        "kind": "taskledger"
+      }
+    },
+    {
+      "template": "{release} requires accepted requirements",
+      "values": { "release": "1.5.0" },
+      "provenance": {
+        "source": "reqledger:REQ-0022",
+        "line": 2,
+        "kind": "reqledger"
+      }
+    },
+    {
+      "template": "{release} requires review",
+      "values": { "release": "1.5.0" },
+      "provenance": {
+        "source": "verdictledger:review-0014",
+        "line": 1,
+        "kind": "verdictledger"
+      }
+    },
+    {
+      "template": "{release} requires release notes",
+      "values": { "release": "1.5.0" },
+      "provenance": {
+        "source": "releaseledger:1.5.0",
+        "line": 1,
+        "kind": "releaseledger"
+      }
+    },
+    {
+      "template": "{release} is frozen",
+      "values": { "release": "1.5.0" },
+      "provenance": {
+        "source": "releaseledger:freeze-window-Q4",
+        "line": 1,
+        "kind": "releaseledger"
+      }
+    },
+    {
+      "template": "{release} has passed validation",
+      "values": { "release": "1.6.0" },
+      "provenance": {
+        "source": "taskledger:task-0060#ac-0003",
+        "line": 3,
+        "kind": "taskledger"
+      }
+    }
+  ]
+}

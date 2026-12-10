@@ -10,6 +10,7 @@ from pathlib import Path
 from .engine import NLEngine
 from .models import Clause, Fact, Program, Provenance, RunResult
 from .parser import parse_program, parse_query
+from .serialization import policy_fingerprint
 from .unifier import ExactUnifier, Unifier
 
 
@@ -143,6 +144,11 @@ class RuleSet:
         object.__setattr__(self, "program", program)
         object.__setattr__(self, "unifier", unifier or ExactUnifier())
         object.__setattr__(self, "strict", strict)
+
+    @property
+    def fingerprint(self) -> str:
+        """Return the canonical SHA-256 fingerprint of the parsed policy clauses."""
+        return policy_fingerprint(self.program)
 
     @classmethod
     def from_text(

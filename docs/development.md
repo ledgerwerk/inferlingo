@@ -30,8 +30,9 @@ Semantic documentation examples may be illustrative unless they use a fake backe
 
 ## Versioning
 
-Versions come from Git tags through setuptools-scm. v0.1.0 was released from tag `v0.1.0` on 2026-09-21, and the planned next release is `v0.1.1`.
-`inferlingo/_version.py` is generated and must not be edited by hand. Development versions should resolve from the Git tag state.
+Versions come from Git tags through setuptools-scm. The latest published release is `v0.1.1`, released on 2026-09-30;
+the current product target is `v0.2.0`. Development versions are derived from the latest Git tag.
+`inferlingo/_version.py` is generated and must not be edited by hand.
 
 ## Changelog
 

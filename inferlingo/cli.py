@@ -3,22 +3,23 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Iterable
+from pathlib import Path
 
 try:
     import tomllib
 except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
-import json
-from dataclasses import asdict
-from pathlib import Path
 
 import typer
 
 from . import __version__
+from .api import RuleSet
 from .engine import NLEngine
-from .models import Clause, Program
+from .models import Clause, Fact, Program
 from .parser import ParseError, parse_program, parse_query
+from .serialization import FactBundle, policy_fingerprint, serialize_run_result
 from .terms import variables_in
 from .unifier import ExactUnifier, PyJevUnifier
 
@@ -32,19 +33,32 @@ QUERY_ARGUMENT = typer.Argument(..., help='Goal syntax, e.g. "X is a grandfather
 CASES_ARGUMENT = typer.Argument(..., exists=True, dir_okay=False, readable=True)
 
 
-def _load_input_program(rule_paths: Iterable[Path], fact_paths: Iterable[Path]) -> Program:
-    clauses: list[Clause] = []
+def _load_program_parts(rule_paths: Iterable[Path], fact_paths: Iterable[Path]) -> tuple[Program, Program]:
     rule_files = tuple(rule_paths)
     if not rule_files:
         raise ValueError("at least one rule file is required")
+    rule_clauses: list[Clause] = []
+    fact_clauses: list[Clause] = []
     for path in rule_files:
-        clauses.extend(parse_program(path.read_text(encoding="utf-8"), source=str(path)).clauses)
+        rule_clauses.extend(parse_program(path.read_text(encoding="utf-8"), source=str(path)).clauses)
     for path in fact_paths:
         parsed = parse_program(path.read_text(encoding="utf-8"), source=str(path))
         if any(not clause.is_fact for clause in parsed.clauses):
             raise ValueError(f"fact file {path} may contain facts only")
-        clauses.extend(parsed.clauses)
-    return Program(tuple(clauses))
+        fact_clauses.extend(parsed.clauses)
+    return Program(tuple(rule_clauses)), Program((*rule_clauses, *fact_clauses))
+
+
+def _load_input_program(rule_paths: Iterable[Path], fact_paths: Iterable[Path]) -> Program:
+    return _load_program_parts(rule_paths, fact_paths)[1]
+
+
+def _load_fact_bundles(paths: Iterable[Path]) -> tuple[Fact, ...]:
+    facts: list[Fact] = []
+    for path in paths:
+        bundle = FactBundle.from_file(path)
+        facts.extend(Fact(fact.template, fact.values, fact.provenance, source=str(path)) for fact in bundle.facts)
+    return tuple(facts)
 
 
 def _scenario_facts(raw_facts: object, *, source: str) -> tuple[Clause, ...]:
@@ -195,6 +209,14 @@ def run_program(
         readable=True,
         help="Runtime fact file; repeat to combine evidence sources.",
     ),
+    fact_json_files: list[Path] | None = typer.Option(  # noqa: B008
+        None,
+        "--facts-json",
+        exists=True,
+        dir_okay=False,
+        readable=True,
+        help="Structured runtime fact bundle; repeat to combine evidence sources.",
+    ),
     semantic: bool = typer.Option(
         False,
         "--semantic",
@@ -226,8 +248,12 @@ def run_program(
 
     async def execute() -> int:
         try:
-            parsed_program = _load_input_program([program, *(additional_rules or [])], fact_files or [])
+            rule_paths = [program, *(additional_rules or [])]
+            policy_program, parsed_program = _load_program_parts(rule_paths, fact_files or [])
+            structured_facts = _load_fact_bundles(fact_json_files or [])
             parsed_query = parse_query(query, source="<query>")
+            policy_identity = policy_fingerprint(policy_program)
+            policy_sources = tuple(dict.fromkeys(clause.source for clause in policy_program.clauses if clause.source))
         except (OSError, ValueError) as exc:
             typer.echo(f"error: {exc}", err=True)
             return 2
@@ -244,7 +270,10 @@ def run_program(
                 if semantic
                 else ExactUnifier()
             )
-            result = await NLEngine(parsed_program, unifier).run(
+            rules = RuleSet(parsed_program, unifier=unifier)
+            session = rules.session()
+            session.add_facts(structured_facts)
+            result = await NLEngine(session.program, unifier).run(
                 parsed_query,
                 max_depth=max_depth,
                 max_steps=max_steps,
@@ -258,7 +287,13 @@ def run_program(
                 await unifier.close()
 
         if json_output:
-            typer.echo(json.dumps(_json_result(result), sort_keys=True, indent=2))
+            payload = serialize_run_result(
+                result,
+                query,
+                fingerprint=policy_identity,
+                sources=policy_sources,
+            )
+            typer.echo(json.dumps(payload, sort_keys=True, indent=2, allow_nan=False))
             return 0
 
         if trace or debug:
@@ -335,19 +370,3 @@ def _stats_line(result) -> str:
         f"cache_hits={stats.cache_hits} clauses_considered={stats.clauses_considered} "
         f"proof_steps={stats.proof_steps}"
     )
-
-
-def _json_result(result) -> dict[str, object]:
-    return {
-        "solutions": [
-            {
-                "bindings": solution.bindings,
-                "answer": solution.answer,
-                "proof": [asdict(step) for step in solution.proof.steps],
-            }
-            for solution in result.solutions
-        ],
-        "trace": [asdict(step) for step in result.steps],
-        "truncated": result.truncated,
-        "stats": asdict(result.stats),
-    }

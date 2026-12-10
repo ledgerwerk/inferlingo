@@ -5,13 +5,13 @@
 
 # InferLingo
 
-InferLingo is a small Python rule engine for deriving explainable policy, eligibility, compliance,
-and impact results from facts your application already knows.
+InferLingo is a bounded, explainable policy engine for Python and CI. Applications provide facts;
+reviewed rule packs derive policy, eligibility, compliance, and impact consequences; proofs preserve the
+evidence behind successful results.
 
-Use it when facts and rules have different lifecycles: collect trustworthy observations in Python or
-external systems, keep changing policy in readable rule files, and retain proofs showing which
-conditions and evidence produced a result. InferLingo applies explicit rules; it is not a chatbot,
-planner, arithmetic engine, source-code analyzer, or action runner.
+Exact inference is offline by default. Optional PyJev matching compares candidate facts only for same-fact
+wording equivalence. InferLingo does not collect evidence, invent policy implications, or take actions. It
+is not a chatbot, planner, or action runner.
 
 ```text
 Python / APIs / scanners collect facts
@@ -25,6 +25,13 @@ proofs + provenance explain successful results
                  v
 your application decides what to do
 ```
+
+## Where it fits in Ledgerwerk
+
+Ledgerwerk tools maintain their own durable evidence, including task state, requirements, reviews, and
+releases. An application or adapter can export the facts it needs and pass them to InferLingo, which
+applies reviewed rules and returns explainable consequences. InferLingo does not query other ledgers or
+run workflows; adapters own source mapping, and callers decide what to do.
 
 ## Install
 

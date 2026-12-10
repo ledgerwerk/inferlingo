@@ -1,0 +1,74 @@
+schema = 1
+
+[[case]]
+name = "fully supported release is delivery-ready"
+query = "1.4.0 is delivery-ready?"
+expect = true
+facts = [
+  "1.4.0 has completed implementation.",
+  "1.4.0 has passed validation.",
+  "1.4.0 has accepted requirements.",
+  "1.4.0 has approved review.",
+  "1.4.0 has complete release notes.",
+]
+
+[[case]]
+name = "required validation produces a blocker"
+query = "1.5.0 has blocker {reason}?"
+expect_bindings = [{ reason = "validation incomplete" }]
+facts = ["1.5.0 requires validation."]
+
+[[case]]
+name = "missing accepted requirements produces a blocker"
+query = "1.5.0 has blocker {reason}?"
+expect_bindings = [{ reason = "requirements incomplete" }]
+facts = ["1.5.0 requires accepted requirements."]
+
+[[case]]
+name = "required review produces a blocker"
+query = "1.5.0 has blocker {reason}?"
+expect_bindings = [{ reason = "review missing" }]
+facts = ["1.5.0 requires review."]
+
+[[case]]
+name = "required release notes produce a blocker"
+query = "1.5.0 has blocker {reason}?"
+expect_bindings = [{ reason = "release notes incomplete" }]
+facts = ["1.5.0 requires release notes."]
+
+[[case]]
+name = "active release freeze produces a blocker"
+query = "1.5.0 has blocker {reason}?"
+expect_bindings = [{ reason = "release freeze active" }]
+facts = ["1.5.0 is frozen."]
+
+[[case]]
+name = "multiple positive blockers are reported"
+query = "1.5.0 has blocker {reason}?"
+expect_bindings = [
+  { reason = "validation incomplete" },
+  { reason = "requirements incomplete" },
+  { reason = "review missing" },
+  { reason = "release notes incomplete" },
+  { reason = "release freeze active" },
+]
+facts = [
+  "1.5.0 requires validation.",
+  "1.5.0 requires accepted requirements.",
+  "1.5.0 requires review.",
+  "1.5.0 requires release notes.",
+  "1.5.0 is frozen.",
+]
+
+[[case]]
+name = "irrelevant facts do not change readiness"
+query = "1.4.0 is delivery-ready?"
+expect = true
+facts = [
+  "1.4.0 has completed implementation.",
+  "1.4.0 has passed validation.",
+  "1.4.0 has accepted requirements.",
+  "1.4.0 has approved review.",
+  "1.4.0 has complete release notes.",
+  "unrelated-release is frozen.",
+]

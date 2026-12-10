@@ -25,6 +25,7 @@ from .models import (
     Unification,
 )
 from .parser import ParseError, parse_program, parse_query
+from .serialization import FactBundle
 from .terms import Atom, Sentence, Variable
 from .unifier import ExactUnifier, PyJevUnifier, Unifier
 
@@ -42,6 +43,7 @@ __all__ = [
     "Check",
     "Clause",
     "Fact",
+    "FactBundle",
     "ExactUnifier",
     "InferLingoError",
     "KnowledgeBase",
