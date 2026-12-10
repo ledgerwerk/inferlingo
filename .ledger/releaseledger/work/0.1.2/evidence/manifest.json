@@ -1,0 +1,52 @@
+{
+  "candidate_count": 1,
+  "candidates": [
+    {
+      "additions": 1330,
+      "deletions": 56,
+      "patch_file": "5a851fba12234860c4c7b62894f34906ea271ec3.patch",
+      "patch_sha256": "e7644b46662d787e8d9e5ad86cf5924525337c5722a15fd477b60504d723bfd9",
+      "paths": [
+        ".github/workflows/codecov.yml",
+        ".ledger/releaseledger/data/ledgers/main/events/events.jsonl",
+        ".ledger/releaseledger/data/ledgers/main/releases/0.1.1/release.md",
+        "MANIFEST.in",
+        "README.md",
+        "docs/changelog.md",
+        "docs/comparisons.md",
+        "docs/development.md",
+        "docs/examples.md",
+        "docs/index.md",
+        "docs/ledgerwerk-integration.md",
+        "docs/proofs-and-provenance.md",
+        "examples/data/ledgerwerk_delivery_facts.json",
+        "examples/ledgerwerk_delivery_gate.cases.toml",
+        "examples/ledgerwerk_delivery_gate.nl",
+        "examples/ledgerwerk_delivery_gate.py",
+        "inferlingo/__init__.py",
+        "inferlingo/api.py",
+        "inferlingo/cli.py",
+        "inferlingo/serialization.py",
+        "pyproject.toml",
+        "tests/test_api.py",
+        "tests/test_cli.py",
+        "tests/test_docs.py",
+        "tests/test_examples.py",
+        "tests/test_serialization.py",
+        "tests/test_version.py"
+      ],
+      "sha": "5a851fba12234860c4c7b62894f34906ea271ec3",
+      "short_sha": "5a851fb",
+      "source_ref": "git:5a851fba12234860c4c7b62894f34906ea271ec3"
+    }
+  ],
+  "git_base_ref": "1941a9d6ea8c28ba401ab10f4d615582fc6a2aec",
+  "git_base_sha": "1941a9d6ea8c28ba401ab10f4d615582fc6a2aec",
+  "git_head_ref": "5a851fba12234860c4c7b62894f34906ea271ec3",
+  "git_head_sha": "5a851fba12234860c4c7b62894f34906ea271ec3",
+  "git_object_format": "sha1",
+  "include_merges": "nontrivial",
+  "object_type": "git_evidence_manifest",
+  "release_version": "0.1.2",
+  "schema_version": 1
+}

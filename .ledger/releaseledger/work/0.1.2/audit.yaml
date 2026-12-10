@@ -1,0 +1,55 @@
+schema_version: 1
+object_type: commit_audit_sheet
+versioning:
+  schema_version: 1
+  revision: 1
+release_version: 0.1.2
+git_base_ref: v0.1.1
+git_base_sha: 1941a9d6ea8c28ba401ab10f4d615582fc6a2aec
+git_head_ref: HEAD
+git_head_sha: 5a851fba12234860c4c7b62894f34906ea271ec3
+git_range: 1941a9d6ea8c28ba401ab10f4d615582fc6a2aec..5a851fba12234860c4c7b62894f34906ea271ec3
+commit_count: 1
+rows:
+  - sha: 5a851fba12234860c4c7b62894f34906ea271ec3
+    source_ref: git:5a851fba12234860c4c7b62894f34906ea271ec3
+    short_sha: 5a851fb
+    changed_paths:
+      - .github/workflows/codecov.yml
+      - .ledger/releaseledger/data/ledgers/main/events/events.jsonl
+      - .ledger/releaseledger/data/ledgers/main/releases/0.1.1/release.md
+      - MANIFEST.in
+      - README.md
+      - docs/changelog.md
+      - docs/comparisons.md
+      - docs/development.md
+      - docs/examples.md
+      - docs/index.md
+      - docs/ledgerwerk-integration.md
+      - docs/proofs-and-provenance.md
+      - examples/data/ledgerwerk_delivery_facts.json
+      - examples/ledgerwerk_delivery_gate.cases.toml
+      - examples/ledgerwerk_delivery_gate.nl
+      - examples/ledgerwerk_delivery_gate.py
+      - inferlingo/__init__.py
+      - inferlingo/api.py
+      - inferlingo/cli.py
+      - inferlingo/serialization.py
+      - pyproject.toml
+      - tests/test_api.py
+      - tests/test_cli.py
+      - tests/test_docs.py
+      - tests/test_examples.py
+      - tests/test_serialization.py
+      - tests/test_version.py
+    stats:
+      files_changed: 27
+      insertions: 1330
+      deletions: 56
+    inspected: false
+    inspected_paths: []
+    observed_behavior: ""
+    public_impact: unknown
+    decision: needs_review
+    stale: false
+    evidence_subject: "feat: better examples and better fit for ledgerwerk"

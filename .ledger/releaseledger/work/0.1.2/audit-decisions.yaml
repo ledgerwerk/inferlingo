@@ -1,0 +1,38 @@
+rows:
+  - sha: 5a851fba12234860c4c7b62894f34906ea271ec3
+    inspected: true
+    inspected_paths:
+      - .github/workflows/codecov.yml
+      - .ledger/releaseledger/data/ledgers/main/events/events.jsonl
+      - .ledger/releaseledger/data/ledgers/main/releases/0.1.1/release.md
+      - MANIFEST.in
+      - README.md
+      - docs/changelog.md
+      - docs/comparisons.md
+      - docs/development.md
+      - docs/examples.md
+      - docs/index.md
+      - docs/ledgerwerk-integration.md
+      - docs/proofs-and-provenance.md
+      - examples/data/ledgerwerk_delivery_facts.json
+      - examples/ledgerwerk_delivery_gate.cases.toml
+      - examples/ledgerwerk_delivery_gate.nl
+      - examples/ledgerwerk_delivery_gate.py
+      - inferlingo/__init__.py
+      - inferlingo/api.py
+      - inferlingo/cli.py
+      - inferlingo/serialization.py
+      - pyproject.toml
+      - tests/test_api.py
+      - tests/test_cli.py
+      - tests/test_docs.py
+      - tests/test_examples.py
+      - tests/test_serialization.py
+      - tests/test_version.py
+    observed_behavior: "Adds validated JSON fact bundles, versioned run output and policy fingerprints, plus an offline Ledgerwerk delivery policy example and integration guidance."
+    public_impact: public
+    decision: accepted
+    target_entry_key: null
+    target_entry_id: null
+    notes: ""
+    stale: false
